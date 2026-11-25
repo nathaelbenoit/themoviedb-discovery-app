@@ -237,8 +237,8 @@ function getTopProductionCountry(
     .prepare(`
       SELECT c.name, COUNT(pc.movie_id) as count
       FROM countries c
-      JOIN production_countries pc ON c.iso_3166_1 = pc.country_code
-      GROUP BY c.iso_3166_1, c.name
+      JOIN production_countries pc ON c.code = pc.country_code
+      GROUP BY c.code, c.name
       ORDER BY count DESC
       LIMIT 1
     `)
