@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from './DashboardPage';
+import { getDashboardData } from './dashboard-data';
+
+vi.mock('./dashboard-data', { spy: true });
 
 afterEach(cleanup);
 
@@ -162,6 +165,40 @@ describe('DashboardPage', () => {
           content.includes('1 500 films')
         );
       }),
+    ).toBeTruthy();
+  });
+
+  it('renders the empty state when no data is available', () => {
+    vi.mocked(getDashboardData).mockReturnValueOnce(null);
+
+    render(<DashboardPage />);
+
+    expect(
+      screen.getByRole('heading', { name: 'Aucune donnée disponible' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Aucune donnée n'est disponible pour le tableau de bord.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText((content, element) =>
+        element?.classList.contains('dominant-genre-widget__genre-name'),
+      ),
+    ).toBeNull();
+  });
+
+  it('renders the error state when loading fails', () => {
+    vi.mocked(getDashboardData).mockImplementationOnce(() => {
+      throw new Error('Erreur réseau');
+    });
+
+    render(<DashboardPage />);
+
+    const alert = screen.getByRole('alert');
+    expect(alert.className).toContain('dashboard-error');
+    expect(
+      screen.getByText('Impossible de charger les données du tableau de bord'),
     ).toBeTruthy();
   });
 });

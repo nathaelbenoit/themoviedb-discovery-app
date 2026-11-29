@@ -182,11 +182,12 @@ function getTopWeightedGenre(
  * Récupère le nombre de genres distincts.
  */
 function getGenreCount(database: DatabaseSync): number | null {
+  // COUNT(*) renvoie toujours une ligne, même pour une table vide.
   const result = database
     .prepare('SELECT COUNT(*) as count FROM genres')
-    .get() as { count: number } | undefined;
+    .get() as { count: number };
 
-  return result ? result.count : null;
+  return result.count;
 }
 
 /**
@@ -194,7 +195,8 @@ function getGenreCount(database: DatabaseSync): number | null {
  */
 function getAverageRating(movies: StoredMovie[]): number | null {
   const moviesWithRating = movies.filter(
-    (movie) => movie.vote_average != null && movie.vote_average > 0,
+    (movie): movie is StoredMovie & { vote_average: number } =>
+      movie.vote_average != null && movie.vote_average > 0,
   );
 
   if (moviesWithRating.length === 0) {
@@ -202,7 +204,7 @@ function getAverageRating(movies: StoredMovie[]): number | null {
   }
 
   const sum = moviesWithRating.reduce(
-    (acc, movie) => acc + (movie.vote_average || 0),
+    (acc, movie) => acc + movie.vote_average,
     0,
   );
   return sum / moviesWithRating.length;
@@ -213,7 +215,8 @@ function getAverageRating(movies: StoredMovie[]): number | null {
  */
 function getAverageDuration(movies: StoredMovie[]): number | null {
   const moviesWithDuration = movies.filter(
-    (movie) => movie.runtime_minutes != null && movie.runtime_minutes > 0,
+    (movie): movie is StoredMovie & { runtime_minutes: number } =>
+      movie.runtime_minutes != null && movie.runtime_minutes > 0,
   );
 
   if (moviesWithDuration.length === 0) {
@@ -221,7 +224,7 @@ function getAverageDuration(movies: StoredMovie[]): number | null {
   }
 
   const sum = moviesWithDuration.reduce(
-    (acc, movie) => acc + (movie.runtime_minutes || 0),
+    (acc, movie) => acc + movie.runtime_minutes,
     0,
   );
   return sum / moviesWithDuration.length;
