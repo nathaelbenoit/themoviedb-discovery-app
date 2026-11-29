@@ -1,22 +1,81 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from './DashboardPage';
-import { getDashboardData } from './dashboard-data';
+import type { DashboardMetrics } from '../../../back-end/types/DashboardTypes';
 
-vi.mock('./dashboard-data', { spy: true });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-afterEach(cleanup);
+const metrics: DashboardMetrics = {
+  mostProfitableMovie: {
+    id: 1,
+    title: 'Avatar',
+    release_date: '2009-12-16',
+    poster_path: '/avatar.jpg',
+    roi: 69667.36,
+  },
+  leastProfitableMovie: {
+    id: 2,
+    title: 'Le film à perte',
+    release_date: '2023-06-20',
+    poster_path: '/perte.jpg',
+    roi: -100,
+  },
+  dominantGenre: { name: 'Drame', count: 322 },
+  topRatedGenre: { name: 'Animation', averageRating: 7.41 },
+  topWeightedGenre: { name: 'Animation', weightedRating: 7.68 },
+  genreCount: 19,
+  movieCount: 1500,
+  averageRating: 6.5,
+  averageDuration: 107,
+  topProductionCountry: { name: 'États-Unis', count: 850 },
+  popularMovie: {
+    id: 3,
+    title: 'Film populaire',
+    release_date: '2024-03-10',
+    poster_path: '/populaire.jpg',
+    popularity: 1036.49,
+  },
+  topRatedMovie: {
+    id: 4,
+    title: 'The Shawshank Redemption',
+    release_date: '1994-09-23',
+    poster_path: '/shawshank.jpg',
+    vote_average: 8.7,
+  },
+};
+
+function stubFetchWith(payload: unknown, ok = true) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve({
+        ok,
+        status: ok ? 200 : 500,
+        json: () => Promise.resolve(payload),
+      }),
+    ),
+  );
+}
 
 describe('DashboardPage', () => {
-  it('renders the header with title and description', () => {
+  it('renders the header with title and description', async () => {
+    stubFetchWith({ success: true, data: metrics });
     render(<DashboardPage />);
 
     expect(
       screen.getByText('Films, genres et pays de production'),
     ).toBeTruthy();
-    expect(screen.getByText('Tableau de bord des films')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Tableau de bord des films',
+      }),
+    ).toBeTruthy();
     expect(
       screen.getByText(
         "Retrouvez ici les principales informations sur les films de l'application.",
@@ -24,181 +83,138 @@ describe('DashboardPage', () => {
     ).toBeTruthy();
   });
 
-  it('has correct heading structure', () => {
+  it('fetches metrics from the dashboard API', async () => {
+    stubFetchWith({ success: true, data: metrics });
     render(<DashboardPage />);
 
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith('/api/dashboard/metrics');
+    });
+  });
+
+  it('renders an accessible error state when the API reports a failure', async () => {
+    stubFetchWith({ success: false, error: 'boom' });
+    render(<DashboardPage />);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
     expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Tableau de bord des films',
-      }),
+      screen.getByText('Impossible de charger les données du tableau de bord'),
     ).toBeTruthy();
   });
 
-  it('renders all widgets when data is loaded', async () => {
-    render(<DashboardPage />);
-
-    // Vérifier que tous les widgets sont visibles via leurs classes CSS uniques
-    // Widgets Cards (Film) - vérifier le label
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('most-profitable-movie-card__label') &&
-          content === 'Film le plus rentable'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('least-profitable-movie-card__label') &&
-          content === 'Film le moins rentable'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('popular-movie-card__label') &&
-          content === 'Film le plus populaire'
-        );
-      }),
-    ).toBeTruthy();
-
-    // Widgets avec h2 - vérifier le titre
-    expect(
-      screen.getByRole('heading', { name: 'Film le mieux noté' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Genre dominant' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Meilleure note' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Meilleure note pondérée' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Genres représentés' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Films en base' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Note moyenne' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Durée moyenne' })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Pays le plus représenté' }),
-    ).toBeTruthy();
-  });
-
-  it('renders widgets in a grid layout', () => {
+  it('renders loading placeholders before the data arrives', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => undefined)),
+    );
     render(<DashboardPage />);
 
     const grid = screen.getByLabelText('Widgets');
-    expect(grid).toBeTruthy();
     expect(grid.className).toContain('dashboard-widgets-grid');
+    expect(screen.getAllByRole('status')).toHaveLength(12);
   });
 
-  it('renders widget content with mock data', async () => {
+  it('renders an accessible error state when the API fails', async () => {
+    stubFetchWith({ success: false }, false);
     render(<DashboardPage />);
 
-    // Vérifier que les widgets affichent les données mockées avec des sélecteurs uniques
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('dominant-genre-widget__genre-name') &&
-          content === 'Drame'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('dominant-genre-widget__value') &&
-          content === '322 films'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('top-rated-genre-widget__genre-name') &&
-          content === 'Animation'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('top-rated-genre-widget__value') &&
-          content === '7,41 / 10'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains(
-            'top-weighted-genre-widget__genre-name',
-          ) && content === 'Animation'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('top-weighted-genre-widget__value') &&
-          content === '7,68 / 10'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('genres-represented-widget__value') &&
-          content === '19 genres'
-        );
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText((content, element) => {
-        return (
-          element?.classList.contains('movie-database-widget__value') &&
-          content.includes('1 500 films')
-        );
-      }),
-    ).toBeTruthy();
-  });
-
-  it('renders the empty state when no data is available', () => {
-    vi.mocked(getDashboardData).mockReturnValueOnce(null);
-
-    render(<DashboardPage />);
-
-    expect(
-      screen.getByRole('heading', { name: 'Aucune donnée disponible' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Aucune donnée n'est disponible pour le tableau de bord.",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.queryByText((content, element) =>
-        element?.classList.contains('dominant-genre-widget__genre-name'),
-      ),
-    ).toBeNull();
-  });
-
-  it('renders the error state when loading fails', () => {
-    vi.mocked(getDashboardData).mockImplementationOnce(() => {
-      throw new Error('Erreur réseau');
-    });
-
-    render(<DashboardPage />);
-
-    const alert = screen.getByRole('alert');
-    expect(alert.className).toContain('dashboard-error');
+    expect(await screen.findByRole('alert')).toBeTruthy();
     expect(
       screen.getByText('Impossible de charger les données du tableau de bord'),
+    ).toBeTruthy();
+  });
+
+  it('renders all twelve widgets with the fetched data', async () => {
+    stubFetchWith({ success: true, data: metrics });
+    render(<DashboardPage />);
+
+    // Cartes films : le titre du film est affiché, pas le nom du widget.
+    expect(await screen.findByText('Avatar')).toBeTruthy();
+    expect(screen.getByText('Le film à perte')).toBeTruthy();
+    expect(screen.getByText('Film populaire')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'The Shawshank Redemption' }),
+    ).toBeTruthy();
+
+    // Widgets indicateurs : libellé explicite et valeur fournie.
+    expect(screen.getByText('Genre dominant')).toBeTruthy();
+    expect(screen.getByText('Drame')).toBeTruthy();
+    expect(screen.getByText('322 films')).toBeTruthy();
+    expect(screen.getByText('Meilleure note')).toBeTruthy();
+    expect(screen.getByText('7,41 / 10')).toBeTruthy();
+    expect(screen.getByText('Meilleure note pondérée')).toBeTruthy();
+    expect(screen.getByText('7,68 / 10')).toBeTruthy();
+    expect(screen.getByText('Genres représentés')).toBeTruthy();
+    expect(screen.getByText('19 genres')).toBeTruthy();
+    expect(screen.getByText('Films en base')).toBeTruthy();
+    expect(
+      screen.getByText((content, element) =>
+        Boolean(
+          element?.classList.contains('movie-database-widget__value') &&
+          /1[\s\u00a0\u202f]?500 films disponibles/.test(content),
+        ),
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Note moyenne')).toBeTruthy();
+    expect(screen.getByText('6,50 / 10')).toBeTruthy();
+    expect(screen.getByText('Durée moyenne')).toBeTruthy();
+    expect(screen.getByText('107 min')).toBeTruthy();
+    expect(screen.getByText('Pays le plus représenté')).toBeTruthy();
+    expect(screen.getByText('États-Unis')).toBeTruthy();
+    expect(screen.getByText('850 films')).toBeTruthy();
+  });
+
+  it('renders each widget in an empty state when its metric is missing', async () => {
+    stubFetchWith({
+      success: true,
+      data: {
+        ...metrics,
+        dominantGenre: null,
+        topRatedGenre: null,
+        topWeightedGenre: null,
+        genreCount: null,
+        movieCount: null,
+        averageRating: null,
+        averageDuration: null,
+        topProductionCountry: null,
+        topRatedMovie: null,
+        popularMovie: null,
+        mostProfitableMovie: null,
+        leastProfitableMovie: null,
+      },
+    });
+    render(<DashboardPage />);
+
+    expect(await screen.findByText('Aucun genre connu')).toBeTruthy();
+    expect(screen.getAllByText('Aucun genre noté')).toHaveLength(2);
+    expect(screen.getAllByText('Aucune donnée disponible')).toHaveLength(4);
+    expect(screen.getByText('0 film disponible')).toBeTruthy();
+    expect(screen.getByText('Aucune note disponible.')).toBeTruthy();
+    expect(screen.getByText('Aucune durée disponible.')).toBeTruthy();
+    expect(screen.getByText('Aucun pays connu.')).toBeTruthy();
+    expect(screen.getByText('Aucun film noté disponible.')).toBeTruthy();
+  });
+
+  it('keeps the top rated movie readable when its metadata is missing', async () => {
+    stubFetchWith({
+      success: true,
+      data: {
+        ...metrics,
+        topRatedMovie: {
+          id: 4,
+          title: null,
+          release_date: null,
+          poster_path: null,
+          vote_average: 8.7,
+        },
+      },
+    });
+    render(<DashboardPage />);
+
+    expect(await screen.findByText('Titre inconnu')).toBeTruthy();
+    expect(screen.getByText('Année inconnue · 8,7 / 10')).toBeTruthy();
+    expect(
+      screen.getByRole('img', { name: 'Affiche indisponible' }),
     ).toBeTruthy();
   });
 });
