@@ -22,10 +22,11 @@ export default function TopProductionCountryWidget({
   return (
     <article
       className="top-production-country-widget"
-      aria-labelledby="top-production-country-widget-title"
+      aria-label="Pays le plus représenté"
     >
-      <p className="top-production-country-widget__label">Widget</p>
-      <h2 id="top-production-country-widget-title">Pays le plus représenté</h2>
+      <p className="top-production-country-widget__label">
+        Pays le plus représenté
+      </p>
       {state === 'loading' && (
         <p className="top-production-country-widget__status" role="status">
           Chargement du pays le plus représenté...

@@ -16,7 +16,6 @@ describe('DominantGenreWidget', () => {
       />,
     );
 
-    expect(screen.getByText('Widget')).toBeTruthy();
     expect(screen.getByText('Genre dominant')).toBeTruthy();
     expect(screen.getByText('Drame')).toBeTruthy();
     expect(screen.getByText('322 films')).toBeTruthy();

@@ -12,7 +12,7 @@ describe('AverageDurationWidget', () => {
     render(<AverageDurationWidget state="success" averageDuration={107} />);
 
     // Assert: the title, value and minute unit are visible.
-    expect(screen.getByRole('heading', { name: 'Durée moyenne' })).toBeTruthy();
+    expect(screen.getByText('Durée moyenne')).toBeTruthy();
     expect(screen.getByText('107 min')).toBeTruthy();
   });
 

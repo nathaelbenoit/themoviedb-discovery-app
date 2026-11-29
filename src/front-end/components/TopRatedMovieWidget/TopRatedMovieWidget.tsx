@@ -32,12 +32,8 @@ export default function TopRatedMovieWidget({
   const showPoster = posterUrl != null && !posterFailed;
 
   return (
-    <article
-      className="top-rated-movie-widget"
-      aria-labelledby="top-rated-movie-widget-title"
-    >
-      <p className="top-rated-movie-widget__label">Widget</p>
-      <h2 id="top-rated-movie-widget-title">Film le mieux noté</h2>
+    <article className="top-rated-movie-widget" aria-label="Film le mieux noté">
+      <p className="top-rated-movie-widget__label">Film le mieux noté</p>
       {state === 'loading' && (
         <p className="top-rated-movie-widget__status" role="status">
           Chargement du film le mieux noté...
@@ -72,7 +68,7 @@ export default function TopRatedMovieWidget({
             </div>
           )}
           <div className="top-rated-movie-widget__details">
-            <h3>{movie.title}</h3>
+            <h2>{movie.title}</h2>
             <p>
               {movie.releaseYear ?? 'Année inconnue'} ·{' '}
               {movie.rating.toLocaleString('fr-FR', {

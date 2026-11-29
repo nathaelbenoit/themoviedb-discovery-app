@@ -50,7 +50,7 @@ export function formatMovieCount(count: number | null | undefined): string {
  *
  * Affiche :
  * - Libellé : "Genre dominant"
- * - Nom du genre fourni
+ * - Nom du genre fourni (valeur principale)
  * - Nombre de films avec l'unité "films"
  *
  * Le composant ne recompte pas les films multigenres, il affiche simplement les valeurs fournies.
@@ -71,12 +71,8 @@ export default function DominantGenreWidget({
     state === 'success' && genreName != null && movieCount != null;
 
   return (
-    <article
-      className="dominant-genre-widget"
-      aria-labelledby="dominant-genre-widget-title"
-    >
-      <p className="dominant-genre-widget__label">Widget</p>
-      <h2 id="dominant-genre-widget-title">Genre dominant</h2>
+    <article className="dominant-genre-widget" aria-label="Genre dominant">
+      <p className="dominant-genre-widget__label">Genre dominant</p>
 
       {state === 'loading' && (
         <p className="dominant-genre-widget__status" role="status">

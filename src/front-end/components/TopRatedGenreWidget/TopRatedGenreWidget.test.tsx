@@ -16,7 +16,7 @@ describe('TopRatedGenreWidget', () => {
       />,
     );
 
-    expect(screen.getByText('Widget')).toBeTruthy();
+    expect(screen.getByText('Meilleure note')).toBeTruthy();
     expect(screen.getByText('Meilleure note')).toBeTruthy();
     expect(screen.getByText('Animation')).toBeTruthy();
     expect(screen.getByText('7,41 / 10')).toBeTruthy();

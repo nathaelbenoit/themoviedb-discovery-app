@@ -7,12 +7,10 @@ import GenresRepresentedWidget from './GenresRepresentedWidget';
 afterEach(cleanup);
 
 describe('GenresRepresentedWidget', () => {
-  it('renders the label, subtitle and formatted genre count', () => {
+  it('renders the label and formatted genre count', () => {
     render(<GenresRepresentedWidget state="success" genreCount={19} />);
 
-    expect(screen.getByText('Widget')).toBeTruthy();
     expect(screen.getByText('Genres représentés')).toBeTruthy();
-    expect(screen.getByText('Diversité du catalogue')).toBeTruthy();
     expect(screen.getByText('19 genres')).toBeTruthy();
   });
 
@@ -73,11 +71,6 @@ describe('GenresRepresentedWidget', () => {
     render(<GenresRepresentedWidget state="success" genreCount={19} />);
 
     const widget = screen.getByRole('article');
-    expect(widget.getAttribute('aria-labelledby')).toBe(
-      'genres-represented-widget-title',
-    );
-    expect(screen.getByText('Genres représentés').id).toBe(
-      'genres-represented-widget-title',
-    );
+    expect(widget.getAttribute('aria-label')).toBe('Genres représentés');
   });
 });

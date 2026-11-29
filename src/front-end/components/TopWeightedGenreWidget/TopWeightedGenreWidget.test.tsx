@@ -18,7 +18,7 @@ describe('TopWeightedGenreWidget', () => {
       />,
     );
 
-    expect(screen.getByText('Widget')).toBeTruthy();
+    expect(screen.getByText('Meilleure note pondérée')).toBeTruthy();
     expect(screen.getByText('Meilleure note pondérée')).toBeTruthy();
     expect(screen.getByText('Animation')).toBeTruthy();
     expect(screen.getByText('7,68 / 10')).toBeTruthy();
