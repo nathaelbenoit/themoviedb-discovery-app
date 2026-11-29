@@ -29,7 +29,6 @@ export type GenresRepresentedWidgetProps = {
  *
  * Affiche :
  * - Libellé : "Genres représentés"
- * - Sous-libellé : "Diversité du catalogue"
  * - Nombre de genres distincts avec l'unité "genres"
  *
  * Distingue :
@@ -50,13 +49,9 @@ export default function GenresRepresentedWidget({
   return (
     <article
       className="genres-represented-widget"
-      aria-labelledby="genres-represented-widget-title"
+      aria-label="Genres représentés"
     >
-      <p className="genres-represented-widget__label">Widget</p>
-      <h2 id="genres-represented-widget-title">Genres représentés</h2>
-      <p className="genres-represented-widget__subtitle">
-        Diversité du catalogue
-      </p>
+      <p className="genres-represented-widget__label">Genres représentés</p>
 
       {state === 'loading' && (
         <p className="genres-represented-widget__status" role="status">

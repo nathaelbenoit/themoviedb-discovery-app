@@ -25,6 +25,14 @@ import type { StoredMovie } from '../types/MoviesTypes';
 const MIN_VOTES_FOR_WEIGHTED_RATING = 10;
 
 /**
+ * Nombre minimal d'évaluations pour être éligible au titre de film le mieux noté.
+ *
+ * Un film avec très peu de votes (ex: 10/10 avec 2 votes) n'est pas représentatif
+ * et fausserait le classement face aux films validés par un large public.
+ */
+const MIN_VOTES_FOR_TOP_RATED_MOVIE = 500;
+
+/**
  * Calcule le ROI pour un film.
  * ROI (%) = ((revenue - budget) / budget) * 100
  *
@@ -275,6 +283,10 @@ function getPopularMovie(movies: StoredMovie[]): {
 
 /**
  * Récupère le film avec la meilleure note.
+ *
+ * Règles d'éligibilité :
+ * - Le film doit avoir vote_average > 0
+ * - Le film doit avoir au moins MIN_VOTES_FOR_TOP_RATED_MOVIE évaluations
  */
 function getTopRatedMovie(movies: StoredMovie[]): {
   id: number;
@@ -284,7 +296,11 @@ function getTopRatedMovie(movies: StoredMovie[]): {
   vote_average: number | null;
 } | null {
   const moviesWithRating = movies.filter(
-    (movie) => movie.vote_average != null && movie.vote_average > 0,
+    (movie) =>
+      movie.vote_average != null &&
+      movie.vote_average > 0 &&
+      movie.vote_count != null &&
+      movie.vote_count >= MIN_VOTES_FOR_TOP_RATED_MOVIE,
   );
 
   if (moviesWithRating.length === 0) {

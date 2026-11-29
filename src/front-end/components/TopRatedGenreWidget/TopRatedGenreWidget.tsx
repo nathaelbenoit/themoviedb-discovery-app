@@ -76,12 +76,8 @@ export default function TopRatedGenreWidget({
     state === 'success' && genreName != null && averageRating != null;
 
   return (
-    <article
-      className="top-rated-genre-widget"
-      aria-labelledby="top-rated-genre-widget-title"
-    >
-      <p className="top-rated-genre-widget__label">Widget</p>
-      <h2 id="top-rated-genre-widget-title">Meilleure note</h2>
+    <article className="top-rated-genre-widget" aria-label="Meilleure note">
+      <p className="top-rated-genre-widget__label">Meilleure note</p>
 
       {state === 'loading' && (
         <p className="top-rated-genre-widget__status" role="status">

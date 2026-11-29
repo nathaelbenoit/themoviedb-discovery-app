@@ -49,7 +49,7 @@ export const Nominal: Story = {
     docs: {
       description: {
         story:
-          'État nominal : affiche le libellé "Genres représentés", le sous-libellé "Diversité du catalogue" et le nombre de genres distincts (19) avec l’unité "genres".',
+          'État nominal : affiche le libellé "Genres représentés" et le nombre de genres distincts (19) avec l’unité "genres".',
       },
     },
   },

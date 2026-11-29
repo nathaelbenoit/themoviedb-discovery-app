@@ -12,7 +12,7 @@ describe('AverageRatingWidget', () => {
     render(<AverageRatingWidget state="success" averageRating={6.78} />);
 
     // Assert: the value keeps two decimals, uses the French separator and / 10.
-    expect(screen.getByRole('heading', { name: 'Note moyenne' })).toBeTruthy();
+    expect(screen.getByText('Note moyenne')).toBeTruthy();
     expect(screen.getByText('6,78 / 10')).toBeTruthy();
     expect(screen.getByText('Moyenne simple')).toBeTruthy();
   });

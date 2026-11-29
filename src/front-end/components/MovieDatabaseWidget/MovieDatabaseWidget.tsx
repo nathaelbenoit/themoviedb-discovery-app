@@ -16,12 +16,8 @@ export default function MovieDatabaseWidget({
   movieCount = 0,
 }: MovieDatabaseWidgetProps) {
   return (
-    <article
-      className="movie-database-widget"
-      aria-labelledby="movie-database-widget-title"
-    >
-      <p className="movie-database-widget__label">Widget</p>
-      <h2 id="movie-database-widget-title">Films en base</h2>
+    <article className="movie-database-widget" aria-label="Films en base">
+      <p className="movie-database-widget__label">Films en base</p>
       {state === 'loading' && (
         <p className="movie-database-widget__status" role="status">
           Chargement du nombre de films...

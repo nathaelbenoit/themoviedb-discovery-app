@@ -18,12 +18,8 @@ export default function AverageDurationWidget({
   const hasDuration = state === 'success' && averageDuration != null;
 
   return (
-    <article
-      className="average-duration-widget"
-      aria-labelledby="average-duration-widget-title"
-    >
-      <p className="average-duration-widget__label">Widget</p>
-      <h2 id="average-duration-widget-title">Durée moyenne</h2>
+    <article className="average-duration-widget" aria-label="Durée moyenne">
+      <p className="average-duration-widget__label">Durée moyenne</p>
       {state === 'loading' && (
         <p className="average-duration-widget__status" role="status">
           Chargement de la durée moyenne...

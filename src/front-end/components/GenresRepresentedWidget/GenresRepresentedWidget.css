@@ -1,5 +1,5 @@
 .genres-represented-widget {
-  width: min(100%, 420px);
+  width: 100%;
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -16,23 +16,10 @@
   text-transform: uppercase;
 }
 
-.genres-represented-widget__subtitle {
-  margin: 0 0 20px;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.genres-represented-widget h2 {
-  margin: 0 0 16px;
-  color: var(--heading);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
 .genres-represented-widget__value {
   margin: 0;
-  color: var(--ink-strong);
-  font-size: 2.8rem;
+  color: var(--heading);
+  font-size: 1.8rem;
   font-weight: 800;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -50,11 +37,7 @@
     padding: 18px;
   }
 
-  .genres-represented-widget h2 {
-    font-size: 1.1rem;
-  }
-
   .genres-represented-widget__value {
-    font-size: 2.4rem;
+    font-size: 1.6rem;
   }
 }

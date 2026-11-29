@@ -22,12 +22,8 @@ export default function AverageRatingWidget({
   const hasRating = state === 'success' && averageRating != null;
 
   return (
-    <article
-      className="average-rating-widget"
-      aria-labelledby="average-rating-widget-title"
-    >
-      <p className="average-rating-widget__label">Widget</p>
-      <h2 id="average-rating-widget-title">Note moyenne</h2>
+    <article className="average-rating-widget" aria-label="Note moyenne">
+      <p className="average-rating-widget__label">Note moyenne</p>
       {state === 'loading' && (
         <p className="average-rating-widget__status" role="status">
           Chargement de la note moyenne...

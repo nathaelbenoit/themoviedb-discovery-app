@@ -90,10 +90,11 @@ export default function TopWeightedGenreWidget({
   return (
     <article
       className="top-weighted-genre-widget"
-      aria-labelledby="top-weighted-genre-widget-title"
+      aria-label="Meilleure note pondérée"
     >
-      <p className="top-weighted-genre-widget__label">Widget</p>
-      <h2 id="top-weighted-genre-widget-title">Meilleure note pondérée</h2>
+      <p className="top-weighted-genre-widget__label">
+        Meilleure note pondérée
+      </p>
 
       {state === 'loading' && (
         <p className="top-weighted-genre-widget__status" role="status">

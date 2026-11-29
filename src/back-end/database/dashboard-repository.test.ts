@@ -297,6 +297,36 @@ describe('dashboard repository', () => {
     expect(metrics.topRatedMovie?.vote_average).toBe(9.0);
   });
 
+  it('excludes top rated movie with too few votes', () => {
+    insertMoviesWithAssociations(database, [
+      { movie: createMovie({ id: 1, vote_average: 10, vote_count: 2 }) },
+      { movie: createMovie({ id: 2, vote_average: 8.3, vote_count: 5000 }) },
+    ]);
+
+    const metrics = getDashboardMetrics(database);
+    expect(metrics.topRatedMovie?.id).toBe(2);
+  });
+
+  it('excludes top rated movie just below the vote count threshold', () => {
+    insertMoviesWithAssociations(database, [
+      { movie: createMovie({ id: 1, vote_average: 10, vote_count: 499 }) },
+      { movie: createMovie({ id: 2, vote_average: 8.3, vote_count: 5000 }) },
+    ]);
+
+    const metrics = getDashboardMetrics(database);
+    expect(metrics.topRatedMovie?.id).toBe(2);
+  });
+
+  it('includes top rated movie at the minimal vote count threshold', () => {
+    insertMoviesWithAssociations(database, [
+      { movie: createMovie({ id: 1, vote_average: 10, vote_count: 500 }) },
+      { movie: createMovie({ id: 2, vote_average: 8.3, vote_count: 5000 }) },
+    ]);
+
+    const metrics = getDashboardMetrics(database);
+    expect(metrics.topRatedMovie?.id).toBe(1);
+  });
+
   it('returns null top rated movie when no valid ratings', () => {
     insertMoviesWithAssociations(database, [
       { movie: createMovie({ id: 1, vote_average: 0 }) },

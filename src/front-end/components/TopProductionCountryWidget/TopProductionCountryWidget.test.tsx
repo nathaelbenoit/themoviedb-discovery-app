@@ -18,9 +18,7 @@ describe('TopProductionCountryWidget', () => {
     );
 
     // Assert: the widget displays the country, count and films unit.
-    expect(
-      screen.getByRole('heading', { name: 'Pays le plus représenté' }),
-    ).toBeTruthy();
+    expect(screen.getByText('Pays le plus représenté')).toBeTruthy();
     expect(screen.getByText('United States of America')).toBeTruthy();
     expect(screen.getByText('725 films')).toBeTruthy();
   });

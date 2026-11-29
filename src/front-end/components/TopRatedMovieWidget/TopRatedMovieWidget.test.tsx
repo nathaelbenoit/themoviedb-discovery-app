@@ -19,11 +19,9 @@ describe('TopRatedMovieWidget', () => {
     render(<TopRatedMovieWidget state="success" movie={movie} />);
 
     // Assert: the card exposes its title, year, rating scale and poster.
+    expect(screen.getByText('Film le mieux noté')).toBeTruthy();
     expect(
-      screen.getByRole('heading', { name: 'Film le mieux noté' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 3, name: movie.title }),
+      screen.getByRole('heading', { level: 2, name: movie.title }),
     ).toBeTruthy();
     expect(screen.getByText('1994 · 9,1 / 10')).toBeTruthy();
     expect(

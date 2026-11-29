@@ -12,7 +12,7 @@ describe('MovieDatabaseWidget', () => {
     render(<MovieDatabaseWidget state="success" movieCount={1248} />);
 
     // Assert: the widget exposes its title and formatted movie count.
-    expect(screen.getByRole('heading', { name: 'Films en base' })).toBeTruthy();
+    expect(screen.getByText('Films en base')).toBeTruthy();
     expect(screen.getByRole('article').textContent).toContain(
       '1 248 films disponibles',
     );
